@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修魔專用-打帖計算機(純淨版)</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary-color: #4a90e2;
+            --immortal-color: #2ecc71;
+            --demon-color: #e74c3c;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            display: block;
+            background: var(--demon-color);
+            color: white;
+            width: fit-content;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 0 auto 20px auto;
+        }
+
+        .checkbox-group {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #e1e4e6;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-weight: bold;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px 40px 12px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input[type="tel"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 12px;
+            background: #ccc;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-card {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            border-left: 5px solid #ccc;
+        }
+
+        .result-card.demon {
+            border-left-color: var(--demon-color);
+            background-color: #fdf2f2;
+        }
+
+        .result-card.immortal {
+            border-left-color: var(--immortal-color);
+            background-color: #f2fdf5;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .demon .result-value {
+            color: var(--demon-color);
+        }
+
+        .immortal .result-value {
+            color: var(--immortal-color);
+        }
+
+        .formula-hint {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⚔️ 打帖戰力計算機</h2>
+    <div class="badge">我方陣營：修魔</div>
+
+    <div class="checkbox-group">
+        <input type="checkbox" id="isWater" onchange="calculatePower()">
+        <label for="isWater">💧 我方屬性出水 (戰力再 +5%)</label>
+    </div>
+
+    <div class="input-group">
+        <label for="basePower">請輸入您的基礎戰力 (x)：</label>
+        <div class="input-wrapper">
+            <input type="tel" id="basePower" placeholder="例如：100000" oninput="calculatePower()">
+            <button class="clear-btn" id="clearBtn" onclick="clearInput()">✕</button>
+        </div>
+    </div>
+
+    <div class="result-card demon">
+        <div class="result-title">👹 可打【修魔】戰力上限 (屬性對)</div>
+        <div class="result-value" id="demonResult">0</div>
+        <div id="demonFormula" class="formula-hint">當前計算：(x × 0.9925 × 1.05) / 0.95</div>
+    </div>
+
+    <div class="result-card immortal">
+        <div class="result-title">✨ 可打【修仙】戰力上限 (屬性對)</div>
+        <div class="result-value" id="immortalResult">0</div>
+        <div id="immortalFormula" class="formula-hint">當前計算：(x × 0.9925 × 1.10) / 0.90</div>
+    </div>
+</div>
+
+<script>
+    function calculatePower() {
+        const inputField = document.getElementById('basePower');
+        const clearBtn = document.getElementById('clearBtn');
+        const isWater = document.getElementById('isWater').checked;
+        
+        // 限制只能輸入純數字
+        inputField.value = inputField.value.replace(/[^0-9]/g, '');
+        
+        const userInput = parseFloat(inputField.value);
+        const demonResultValue = document.getElementById('demonResult');
+        const immortalResultValue = document.getElementById('immortalResult');
+
+        // 控制清除按鈕的顯示
+        if (inputField.value.length > 0) {
+            clearBtn.style.display = 'flex';
+        } else {
+            clearBtn.style.display = 'none';
+        }
+
+        // 若無有效輸入則結果顯示 0
+        if (isNaN(userInput) || userInput <= 0) {
+            demonResultValue.innerText = '0';
+            immortalResultValue.innerText = '0';
+            return;
+        }
+
+        /* ------------------ 【核心計算邏輯與註解】 ------------------ */
+
+        // 1. 將使用者輸入的數值 (x) 乘以 0.9925 作為實際計算基準
+        const effectivePower = userInput * 0.9925;
+
+        // 2. 修魔打修魔：我方基礎增幅 +5% (1.05)，敵方削弱 -5% (0.95)
+        let myDemonMult = 1.05;
+        let enemyDemonMult = 0.95;
+
+        // 3. 修魔打修仙：我方基礎增幅 +10% (1.10)，敵方削弱 -10% (0.90)
+        let myImmortalMult = 1.10;
+        let enemyImmortalMult = 0.90;
+
+        // 4. 水屬性額外加成：若勾選出水，我方戰力倍率再加 5% (+0.05)
+        if (isWater) {
+            myDemonMult += 0.05;      // 出水時變為 1.10
+            myImmortalMult += 0.05;   // 出水時變為 1.15
+        }
+
+        // 5. 計算逆推戰力上限
+        // 公式：敵方面板戰力上限 = (輸入數值 × 0.9925 × 我方總增幅倍率) / 敵方削弱倍率
+        const finalDemonPower = (effectivePower * myDemonMult) / enemyDemonMult;
+        const finalImmortalPower = (effectivePower * myImmortalMult) / enemyImmortalMult;
+
+        /* -------------------------------------------------------- */
+
+        // 動態更新畫面的公式小字，方便核對目前使用的倍率
+        document.getElementById('demonFormula').innerHTML = 
+            `當前計算：(${userInput} × 0.9925 × 我方 ${myDemonMult.toFixed(2)}) / 敵方 ${enemyDemonMult}`;
+        document.getElementById('immortalFormula').innerHTML = 
+            `當前計算：(${userInput} × 0.9925 × 我方 ${myImmortalMult.toFixed(2)}) / 敵方 ${enemyImmortalMult}`;
+
+        // 輸出結果（四捨五入取整數，並加上千分位逗號）
+        demonResultValue.innerText = Math.round(finalDemonPower).toLocaleString('zh-TW');
+        immortalResultValue.innerText = Math.round(finalImmortalPower).toLocaleString('zh-TW');
+    }
+
+    function clearInput() {
+        const inputField = document.getElementById('basePower');
+        inputField.value = '';
+        calculatePower();
+        inputField.focus();
+    }
+</script>
+
+</body>
+</html>
